@@ -139,7 +139,8 @@ body {
 }
 </style>
 </head>
-
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <body>
 
 <div class="container">
@@ -190,6 +191,20 @@ body {
 </div>
 
 <script>
+const firebaseConfig = {
+    apiKey: "AIzaSyCtkn6CR7c6W25T8ZCfB4Pksq-zYCsSrFI",
+    authDomain: "mtech-data-127a1.firebaseapp.com",
+    projectId: "mtech-data-127a1",
+    storageBucket: "mtech-data-127a1.firebasestorage.app",
+    messagingSenderId: "776924403550",
+    appId: "1:776924403550:web:d89a50d7a1dac5d858a1cf",
+    measurementId: "G-XCBQ04VSWM"
+};
+if (!firebase.apps.length) {
+  firebase.initializeApp(firebaseConfig);
+}
+
+const auth = firebase.auth();
 const amountInput = document.getElementById("amount");
 const displayAmount = document.getElementById("displayAmount");
 
@@ -209,24 +224,50 @@ function updateAmount() {
 
 amountInput.addEventListener("input", updateAmount);
 
-function continuePayment() {
-    const amount = Number(amountInput.value);
+async function continuePayment() {
+  const amountInput = document.getElementById("amount");
+  const amount = Number(amountInput.value);
 
-    if (!amount || amount < 100) {
-        alert("Minimum wallet funding amount is ₦100.");
-        return;
-    }
+  if (!Number.isInteger(amount) || amount < 100 || amount > 100000) {
+    alert("Enter an amount between ₦100 and ₦100,000");
+    return;
+  }
 
-    if (amount > 100000) {
-        alert("Maximum wallet funding amount is ₦100,000.");
-        return;
-    }
+  const user = auth.currentUser;
 
-    alert(
-        "Add Money page is working!\\n\\n" +
-        "Amount selected: ₦" + amount.toLocaleString("en-NG") +
-        "\\n\\nPaystack will be connected in the next step."
+  if (!user) {
+    alert("Please log in before funding your wallet.");
+    window.location.href = "login.html";
+    return;
+  }
+
+  try {
+    const token = await user.getIdToken();
+
+    const response = await fetch(
+      "https://mtech-data-payment-worker.mtechglobalbus.workers.dev/initialize",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`
+        },
+        body: JSON.stringify({ amount: amount })
+      }
     );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success || !result.authorization_url) {
+      throw new Error(result.error || "Payment initialization failed");
+    }
+
+    window.location.href = result.authorization_url;
+
+  } catch (error) {
+    console.error("Payment error:", error);
+    alert(error.message || "Unable to start payment. Please try again.");
+  }
 }
 </script>
 
