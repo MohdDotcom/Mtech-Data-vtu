@@ -1,4 +1,4 @@
-const CACHE_NAME = "mtech-data-v1";
+mtech-data-v2-data-vconstHE_NAME = "mtech-data-v2";
 
 const FILES_TO_CACHE = [
   "./",
@@ -27,6 +27,20 @@ self.addEventListener("fetch", function(event) {
 
 self.addEventListener("activate", function(event) {
   event.waitUntil(
-    self.clients.claim()
+    caches.keys().then(function(cacheNames) {
+      return Promise.all(
+        cacheNames
+          .filter(function(cacheName) {
+            return cacheName !== CACHE_NAME;
+          })
+          .map(function(cacheName) {
+            return caches.delete(cacheName);
+          })
+      );
+    }).then(function() {
+      return self.clients.claim();
+    })
+  );
+});laim()
   );
 });
