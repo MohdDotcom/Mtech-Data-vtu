@@ -1,8 +1,9 @@
-mtech-data-v2-data-vconstHE_NAME = "mtech-data-v2";
+mtech-data-v3-data-vconstHE_NAME = "mtech-data-v3";
 
 const FILES_TO_CACHE = [
   "./",
   "./index.html",
+  "./login.html",
   "./manifest.json",
   "./icon.svg"
 ];
